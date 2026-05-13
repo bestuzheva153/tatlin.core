@@ -20,15 +20,19 @@ type SortType string
 const (
 	SortNone      SortType = "none"
 	SortFrequency SortType = "freq"
-	SortName      SortType = "name"
 )
 
 func CountNames(r io.Reader) ([]NameCount, error) {
 	scanner := bufio.NewScanner(r)
 	scanner.Buffer(make([]byte, 64*1024), MaxNameBytes)
 
-	index := make(map[string]int)
-	result := make([]NameCount, 0)
+	type nameInfo struct {
+		total    int
+		lastLine int
+	}
+
+	names := make(map[string]nameInfo)
+	line := 0
 
 	for scanner.Scan() {
 		name := strings.TrimSpace(scanner.Text())
@@ -36,17 +40,37 @@ func CountNames(r io.Reader) ([]NameCount, error) {
 			continue
 		}
 
-		if pos, ok := index[name]; ok {
-			result[pos].Total++
-			continue
-		}
-
-		index[name] = len(result)
-		result = append(result, NameCount{Name: name, Total: 1})
+		line++
+		info := names[name]
+		info.total++
+		info.lastLine = line
+		names[name] = info
 	}
 
 	if err := scanner.Err(); err != nil {
 		return nil, fmt.Errorf("read names: %w", err)
+	}
+
+	type resultItem struct {
+		NameCount
+		lastLine int
+	}
+
+	items := make([]resultItem, 0, len(names))
+	for name, info := range names {
+		items = append(items, resultItem{
+			NameCount: NameCount{Name: name, Total: info.total},
+			lastLine:  info.lastLine,
+		})
+	}
+
+	sort.Slice(items, func(i, j int) bool {
+		return items[i].lastLine < items[j].lastLine
+	})
+
+	result := make([]NameCount, 0, len(items))
+	for _, item := range items {
+		result = append(result, item.NameCount)
 	}
 
 	return result, nil
@@ -62,11 +86,6 @@ func SortNames(counts []NameCount, mode SortType) error {
 				return counts[i].Name < counts[j].Name
 			}
 			return counts[i].Total > counts[j].Total
-		})
-		return nil
-	case SortName:
-		sort.SliceStable(counts, func(i, j int) bool {
-			return counts[i].Name < counts[j].Name
 		})
 		return nil
 	default:

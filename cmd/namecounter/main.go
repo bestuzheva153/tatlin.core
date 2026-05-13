@@ -20,14 +20,14 @@ func run(args []string, stdout io.Writer, stderr io.Writer) error {
 	flags := flag.NewFlagSet("namecounter", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 
-	sortMode := flags.String("sort", string(counter.SortNone), "output order: none, freq, name")
+	sortMode := flags.String("sort", string(counter.SortNone), "output order: none, freq")
 
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 
 	if flags.NArg() != 1 {
-		return fmt.Errorf("usage: namecounter [-sort none|freq|name] <file>")
+		return fmt.Errorf("usage: namecounter [-sort none|freq] <file>")
 	}
 
 	file, err := os.Open(flags.Arg(0))

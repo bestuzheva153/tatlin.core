@@ -21,8 +21,8 @@ func TestCountNames(t *testing.T) {
 	}
 
 	want := []NameCount{
-		{Name: alena, Total: 2},
 		{Name: misha, Total: 1},
+		{Name: alena, Total: 2},
 		{Name: dima, Total: 1},
 	}
 

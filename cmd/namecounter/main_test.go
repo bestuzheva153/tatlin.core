@@ -17,7 +17,7 @@ func TestRunPrintsCounts(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "names.txt")
 
-	input := []byte(alena + "\n" + misha + "\n" + alena + "\n")
+	input := []byte(alena + "\n" + misha + "\n" + alena + "\n" + dima + "\n")
 	if err := os.WriteFile(path, input, 0o600); err != nil {
 		t.Fatalf("write fixture: %v", err)
 	}
@@ -29,7 +29,7 @@ func TestRunPrintsCounts(t *testing.T) {
 		t.Fatalf("run returned error: %v; stderr: %s", err, stderr.String())
 	}
 
-	want := alena + ":2\n" + misha + ":1\n"
+	want := misha + ":1\n" + alena + ":2\n" + dima + ":1\n"
 	if stdout.String() != want {
 		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
 	}
